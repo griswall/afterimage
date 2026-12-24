@@ -11,12 +11,12 @@
 #pause{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right));width:44px;height:44px;border:1px solid #ffffff29;background:#08070e78;backdrop-filter:blur(16px);border-radius:50%;display:grid;place-items:center;color:#ffffff9c;cursor:pointer;transition:opacity .4s,background .3s,transform .3s;opacity:.6}
 #pause:hover,#pause:focus-visible{opacity:1;background:#151526cc;transform:scale(1.06);outline:2px solid #daf8ff;outline-offset:3px}
 #pause svg{width:15px;height:15px;fill:currentColor}#play{display:none}#pause[aria-pressed=true] #play{display:block}#pause[aria-pressed=true] #bars{display:none}
-#blossom{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:42px;height:42px;display:grid;place-items:center;background:#08070e;border-radius:50%;pointer-events:none}#blossom img{display:block;width:100%;height:100%;object-fit:contain}
+#blossom{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:44px;height:44px;display:grid;place-items:center;border:0;padding:0;background:transparent;border-radius:50%;cursor:default}#blossom img{display:none;width:100%;height:100%;object-fit:contain}#blossom.reveal,#blossom:focus-visible{background:#08070e}#blossom.reveal img,#blossom:focus-visible img{display:block}@media(hover:hover) and (pointer:fine){#blossom:hover{background:#08070e}#blossom:hover img{display:block}}
 @media(prefers-reduced-motion:reduce){#pause{transition:none}}
 </style></head>
 <body>
 <canvas id="art" role="img" aria-label="A living, luminous abstract mandala. Move your pointer to influence its movement. Tap or click to change the color atmosphere."></canvas>
-<div id="blossom"><img src="blossom.svg" alt="OpenAI Blossom" /></div>
+<button type="button" id="blossom" aria-label="Reveal the OpenAI Blossom"><img src="blossom.svg" alt="" /></button>
 <button id="pause" type="button" aria-label="Pause animation" aria-pressed="false" title="Pause or resume (Space)"><svg id="bars" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" rx="1"/><rect x="9.5" y="3" width="2.5" height="10" rx="1"/></svg><svg id="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5l9 5.5-9 5.5z"/></svg></button>
 <script>
 (() => {
@@ -100,7 +100,8 @@ canvas.addEventListener('pointermove',e=>{targetPointer=[e.clientX/innerWidth,e.
 canvas.addEventListener('pointerleave',()=>{targetPointer=[.5,.5]},{passive:true});
 canvas.addEventListener('pointerdown',()=>{targetPalette+=1;if(paused){palette=targetPalette;render();}},{passive:true});
 pause.addEventListener('click',toggle);
-window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target!==pause){e.preventDefault();toggle();}if(e.key.toLowerCase()==='r'){targetPalette+=1;if(paused){palette=targetPalette;render();}}});
+const blossom=document.getElementById('blossom');let blossomTimer;blossom.addEventListener('click',()=>{blossom.classList.add('reveal');clearTimeout(blossomTimer);blossomTimer=setTimeout(()=>blossom.classList.remove('reveal'),4000);});
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target!==pause&&e.target!==blossom){e.preventDefault();toggle();}if(e.key.toLowerCase()==='r'){targetPalette+=1;if(paused){palette=targetPalette;render();}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}wake();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(frame)cancelAnimationFrame(frame);frame=0;const n=canvas.cloneNode(false);canvas.replaceWith(n);canvas=n;render=fallback();resize();wake();},{once:true});
 updateButton();resize();wake();
