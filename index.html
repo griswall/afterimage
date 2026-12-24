@@ -11,7 +11,7 @@
 #pause{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right));width:44px;height:44px;border:1px solid #ffffff29;background:#08070e78;backdrop-filter:blur(16px);border-radius:50%;display:grid;place-items:center;color:#ffffff9c;cursor:pointer;transition:opacity .4s,background .3s,transform .3s;opacity:.6}
 #pause:hover,#pause:focus-visible{opacity:1;background:#151526cc;transform:scale(1.06);outline:2px solid #daf8ff;outline-offset:3px}
 #pause svg{width:15px;height:15px;fill:currentColor}#play{display:none}#pause[aria-pressed=true] #play{display:block}#pause[aria-pressed=true] #bars{display:none}
-#blossom{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(58px,7.5vmin,82px);height:clamp(58px,7.5vmin,82px);display:grid;place-items:center;background:#08070e;border-radius:50%;pointer-events:none}#blossom img{display:block;width:85%;height:85%;object-fit:contain}
+#blossom{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:42px;height:42px;display:grid;place-items:center;background:#08070e;border-radius:50%;pointer-events:none}#blossom img{display:block;width:100%;height:100%;object-fit:contain}
 @media(prefers-reduced-motion:reduce){#pause{transition:none}}
 </style></head>
 <body>
