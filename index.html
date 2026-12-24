@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08070e"><meta name="description" content="An infinite, silent generative artwork.">
+<title>Afterimage</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308070e'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23eab3ff' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%235bffd6' stroke-width='1.8'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08070e;color:#e6e3ef}canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+#pause{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right));width:44px;height:44px;border:1px solid #ffffff29;background:#08070e78;backdrop-filter:blur(16px);border-radius:50%;display:grid;place-items:center;color:#ffffff9c;cursor:pointer;transition:opacity .4s,background .3s,transform .3s;opacity:.6}
+#pause:hover,#pause:focus-visible{opacity:1;background:#151526cc;transform:scale(1.06);outline:2px solid #daf8ff;outline-offset:3px}
+#pause svg{width:15px;height:15px;fill:currentColor}#play{display:none}#pause[aria-pressed=true] #play{display:block}#pause[aria-pressed=true] #bars{display:none}
+@media(prefers-reduced-motion:reduce){#pause{transition:none}}
+</style></head>
+<body>
+<canvas id="art" role="img" aria-label="A living, luminous abstract mandala. Move your pointer to influence its movement. Tap or click to change the color atmosphere."></canvas>
+<button id="pause" type="button" aria-label="Pause animation" aria-pressed="false" title="Pause or resume (Space)"><svg id="bars" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" rx="1"/><rect x="9.5" y="3" width="2.5" height="10" rx="1"/></svg><svg id="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5l9 5.5-9 5.5z"/></svg></button>
+<script>
+(() => {
+'use strict';
+let canvas=document.getElementById('art'), pause=document.getElementById('pause');
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches, elapsed=0, last=0, palette=0, targetPalette=0, pointer=[.5,.5], targetPointer=[.5,.5], frame=0, render;
+const vertex='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const frag=`
+precision highp float;
+uniform vec2 res, mouse;
+uniform float t, mood;
+#define PI 3.14159265359
+mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=rot(.62)*p*2.03+vec2(33.4,13.1);a*=.5;}return s;}
+vec3 pigment(float x){return .52+.48*cos(6.2831853*(vec3(.0,.24,.58)+x));}
+void main(){
+  vec2 p=(gl_FragCoord.xy-.5*res)/min(res.x,res.y);
+  float time=t*.12;
+  vec2 cursor=(mouse-.5)*vec2(1.,-1.);
+  p-=cursor*.12;
+  float r=length(p), a=atan(p.y,p.x);
+  float angle=a+time*.09+.54*sin(r*5.5-time*.43);
+  float petals=.5+.5*sin(time*.24);
+  float spin=mix(cos(angle*7.),cos(angle*9.),petals)*(.048+.035*sin(time*.9));
+  vec2 q=p*rot(.22*sin(time*.32));
+  q+=vec2(sin(q.y*5.4+time*.5),cos(q.x*5.2-time*.6))*.077;
+  float f=fbm(q*4.6+vec2(time*.11,-time*.06));
+  float g=fbm(q*7.+vec2(f*1.8, f*2.)+vec2(0,time*.08));
+  float wave=r+spin+.12*f+.047*g+.025*sin(a*3.+time*.7);
+  float ribbons=wave*26. + .9*sin(angle*3.+f*4.)+.42*sin(r*24.-time*.45);
+  float contour=pow(.5+.5*cos(ribbons*2.*PI),16.);
+  float soft=pow(.5+.5*cos(ribbons*2.*PI),2.1);
+  float hue=wave*1.55+f*.85+.12*cos(angle*2.)+time*.025+mood*.23;
+  vec3 base=pigment(hue);
+  vec3 edge=pigment(hue+.23+.08*g);
+  float petalLight=.52+.48*mix(cos(angle*7.+r*12.+time*.36),cos(angle*9.+r*12.+time*.36),petals);
+  vec3 col=base*(.11+.24*soft+.29*petalLight)+edge*contour*(.45+.32*g);
+  float filament=pow(.5+.5*sin(r*140.+sin(a*8.+time)*7.+f*12.),13.);
+  col+=base*filament*.11;
+  float halo=exp(-pow((r-.34-.034*sin(time*.7))*4.2,2.));
+  float aperture=smoothstep(.018,.11,r);
+  float vignette=exp(-1.25*r*r)*(1.-smoothstep(.22,1.40,r));
+  col*=aperture*halo*.94+aperture*.33;
+  col*=vignette;
+  float center=exp(-r*28.);
+  col+=vec3(.30,.22,.65)*center*.21;
+  col+=vec3(.006,.004,.012);
+  float grain=(hash(gl_FragCoord.xy+vec2(floor(t*.5),0.))-.5)*.018;
+  col+=grain;
+  col=pow(max(col,vec3(0.)),vec3(.86));
+  gl_FragColor=vec4(col,1.);
+}`;
+function webgl(){
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});
+ if(!gl) return null;
+ function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ const uRes=gl.getUniformLocation(program,'res'), uT=gl.getUniformLocation(program,'t'),uMouse=gl.getUniformLocation(program,'mouse'),uMood=gl.getUniformLocation(program,'mood');
+ return ()=>{gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(uRes,canvas.width,canvas.height);gl.uniform1f(uT,elapsed);gl.uniform2fv(uMouse,pointer);gl.uniform1f(uMood,palette);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);};
+}
+function fallback(){
+ const ctx=canvas.getContext('2d');return ()=>{
+ const w=canvas.width,h=canvas.height,m=Math.min(w,h),cx=w*.5+(pointer[0]-.5)*m*.1,cy=h*.5+(pointer[1]-.5)*m*.1;
+ ctx.fillStyle='#08070e';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='screen';
+ for(let j=0;j<130;j++){let rad=(j+1)*m*.0068;ctx.beginPath();for(let k=0;k<=240;k++){let a=k/240*Math.PI*2,r=rad*(1+.14*Math.sin(a*7+elapsed*.08+j*.06)+.043*Math.sin(a*13-elapsed*.06));let x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);k?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle='hsla('+((j*3.1+elapsed*.3+palette*60)%360)+',85%,58%,'+(.32*Math.exp(-j*.014))+')';ctx.lineWidth=Math.max(.7,m*.0013);ctx.stroke();}
+ ctx.globalCompositeOperation='source-over';
+ };}
+try { render=webgl(); }catch(e){console.warn('WebGL fallback',e);}
+if(!render){const n=canvas.cloneNode(false);canvas.replaceWith(n);canvas=n;render=fallback();}
+function resize(){let d=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1900000/(innerWidth*innerHeight)));canvas.width=Math.max(1,Math.round(innerWidth*d));canvas.height=Math.max(1,Math.round(innerHeight*d));render();}
+function updateButton(){pause.setAttribute('aria-pressed',String(paused));pause.setAttribute('aria-label',paused?'Resume animation':'Pause animation');pause.title=paused?'Resume animation (Space)':'Pause animation (Space)';}
+function tick(now){frame=0;if(paused||document.hidden){last=0;return;}let dt=last?Math.min((now-last)/1000,.05):0;last=now;elapsed+=dt;let a=1-Math.exp(-dt*2.4);pointer[0]+=(targetPointer[0]-pointer[0])*a;pointer[1]+=(targetPointer[1]-pointer[1])*a;palette+=(targetPalette-palette)*a;render();frame=requestAnimationFrame(tick);}
+function wake(){if(!paused&&!document.hidden&&!frame){last=0;frame=requestAnimationFrame(tick);}}
+function toggle(){paused=!paused;if(paused&&frame){cancelAnimationFrame(frame);frame=0;}updateButton();wake();}
+window.addEventListener('resize',resize,{passive:true});
+canvas.addEventListener('pointermove',e=>{targetPointer=[e.clientX/innerWidth,e.clientY/innerHeight];if(paused){pointer=targetPointer.slice();render();}},{passive:true});
+canvas.addEventListener('pointerleave',()=>{targetPointer=[.5,.5]},{passive:true});
+canvas.addEventListener('pointerdown',()=>{targetPalette+=1;if(paused){palette=targetPalette;render();}},{passive:true});
+pause.addEventListener('click',toggle);
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target!==pause){e.preventDefault();toggle();}if(e.key.toLowerCase()==='r'){targetPalette+=1;if(paused){palette=targetPalette;render();}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&frame){cancelAnimationFrame(frame);frame=0;}wake();});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(frame)cancelAnimationFrame(frame);frame=0;const n=canvas.cloneNode(false);canvas.replaceWith(n);canvas=n;render=fallback();resize();wake();},{once:true});
+updateButton();resize();wake();
+})();
+</script>
+</body></html>
