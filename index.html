@@ -39,7 +39,7 @@ void main(){
   float r=length(p), a=atan(p.y,p.x);
   float angle=a+time*.09+.54*sin(r*5.5-time*.43);
   float petals=.5+.5*sin(time*.24);
-  float spin=mix(cos(angle*7.),cos(angle*9.),petals)*(.048+.035*sin(time*.9));
+  float spin=mix(cos(angle*6.),cos(angle*12.),petals)*(.048+.035*sin(time*.9));
   vec2 q=p*rot(.22*sin(time*.32));
   q+=vec2(sin(q.y*5.4+time*.5),cos(q.x*5.2-time*.6))*.077;
   float f=fbm(q*4.6+vec2(time*.11,-time*.06));
@@ -51,7 +51,7 @@ void main(){
   float hue=wave*1.55+f*.85+.12*cos(angle*2.)+time*.025+mood*.23;
   vec3 base=pigment(hue);
   vec3 edge=pigment(hue+.23+.08*g);
-  float petalLight=.52+.48*mix(cos(angle*7.+r*12.+time*.36),cos(angle*9.+r*12.+time*.36),petals);
+  float petalLight=.52+.48*mix(cos(angle*6.+r*12.+time*.36),cos(angle*12.+r*12.+time*.36),petals);
   vec3 col=base*(.11+.24*soft+.29*petalLight)+edge*contour*(.45+.32*g);
   float filament=pow(.5+.5*sin(r*140.+sin(a*8.+time)*7.+f*12.),13.);
   col+=base*filament*.11;
@@ -82,7 +82,7 @@ function fallback(){
  const ctx=canvas.getContext('2d');return ()=>{
  const w=canvas.width,h=canvas.height,m=Math.min(w,h),cx=w*.5+(pointer[0]-.5)*m*.1,cy=h*.5+(pointer[1]-.5)*m*.1;
  ctx.fillStyle='#08070e';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='screen';
- for(let j=0;j<130;j++){let rad=(j+1)*m*.0068;ctx.beginPath();for(let k=0;k<=240;k++){let a=k/240*Math.PI*2,r=rad*(1+.14*Math.sin(a*7+elapsed*.08+j*.06)+.043*Math.sin(a*13-elapsed*.06));let x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);k?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle='hsla('+((j*3.1+elapsed*.3+palette*60)%360)+',85%,58%,'+(.32*Math.exp(-j*.014))+')';ctx.lineWidth=Math.max(.7,m*.0013);ctx.stroke();}
+ for(let j=0;j<130;j++){let rad=(j+1)*m*.0068;ctx.beginPath();for(let k=0;k<=240;k++){let a=k/240*Math.PI*2,r=rad*(1+.14*Math.sin(a*6+elapsed*.08+j*.06)+.043*Math.sin(a*12-elapsed*.06));let x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);k?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle='hsla('+((j*3.1+elapsed*.3+palette*60)%360)+',85%,58%,'+(.32*Math.exp(-j*.014))+')';ctx.lineWidth=Math.max(.7,m*.0013);ctx.stroke();}
  ctx.globalCompositeOperation='source-over';
  };}
 try { render=webgl(); }catch(e){console.warn('WebGL fallback',e);}
