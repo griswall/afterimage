@@ -4,16 +4,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08070e"><meta name="description" content="An infinite, silent generative artwork.">
 <title>Afterimage</title>
+<meta name="author" content="Independent personal artwork">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308070e'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23eab3ff' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%235bffd6' stroke-width='1.8'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08070e;color:#e6e3ef}canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 #pause{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right));width:44px;height:44px;border:1px solid #ffffff29;background:#08070e78;backdrop-filter:blur(16px);border-radius:50%;display:grid;place-items:center;color:#ffffff9c;cursor:pointer;transition:opacity .4s,background .3s,transform .3s;opacity:.6}
 #pause:hover,#pause:focus-visible{opacity:1;background:#151526cc;transform:scale(1.06);outline:2px solid #daf8ff;outline-offset:3px}
 #pause svg{width:15px;height:15px;fill:currentColor}#play{display:none}#pause[aria-pressed=true] #play{display:block}#pause[aria-pressed=true] #bars{display:none}
+#blossom{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(58px,7.5vmin,82px);height:clamp(58px,7.5vmin,82px);display:grid;place-items:center;background:#08070e;border-radius:50%;pointer-events:none}#blossom img{display:block;width:85%;height:85%;object-fit:contain}
 @media(prefers-reduced-motion:reduce){#pause{transition:none}}
 </style></head>
 <body>
 <canvas id="art" role="img" aria-label="A living, luminous abstract mandala. Move your pointer to influence its movement. Tap or click to change the color atmosphere."></canvas>
+<div id="blossom"><img src="blossom.svg" alt="OpenAI Blossom" /></div>
 <button id="pause" type="button" aria-label="Pause animation" aria-pressed="false" title="Pause or resume (Space)"><svg id="bars" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" rx="1"/><rect x="9.5" y="3" width="2.5" height="10" rx="1"/></svg><svg id="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5l9 5.5-9 5.5z"/></svg></button>
 <script>
 (() => {
